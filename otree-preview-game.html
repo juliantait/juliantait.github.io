@@ -297,7 +297,7 @@ html.screen-lock img { -webkit-user-drag: none; }
    components (tables, widgets) span the card&#x27;s inner width.
 
    HEIGHT — MODE 1, THE DEFAULT: A FLOOR, AND NO CEILING (2026-08-18 scroll-model
-   overhaul; see DECISIONS.md &quot;The scroll model is three modes&quot; and
+   overhaul; see .claude/decisions/styling_and_ui.md &quot;The scroll model is three modes&quot; and
    _ai/scroll_model/). The card is never shorter than --card-min, so a one-line
    page still fills the screen and does not collapse to a stub. There is NO
    max-height: a card taller than the floor simply grows with its content and the
@@ -1617,7 +1617,7 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
        over the 44px touch floor that `min-height` guarantees, nothing
        cramped, more content above the fold), and Julian RATIFIED the shipped
        behaviour rather than restoring the scope. See the 2026-08-14 entry in
-       DECISIONS.md. Do not re-scope this to one page without a new decision.
+       .claude/decisions/styling_and_ui.md. Do not re-scope this to one page without a new decision.
 
        THE TOUCH TARGET SURVIVES, which is the constraint that decides how far
        this can go: .85em -&gt; .5em block padding leaves each row 52px tall,
@@ -2031,6 +2031,113 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
     transition: width .3s ease;
 }
 
+/* --- COMPONENT: round top bar (round + countdown) ----------------------------
+   _static/global/html/round_topbar.html; the countdown is driven by
+   _static/global/js/page_clock.js (the server-side round clock,
+   core/page_clock.py, 2026-12-03). Ported from the Experts round&#x27;s top bar
+   (Julian: &quot;a very elegant look&quot;): the round on the left, &quot;Time left&quot;, a slim
+   bar and m:ss on the right, a hairline under the bar. Near the end (the last
+   10 s, the .is-low class the script sets) the digits and the fill turn amber.
+   NO LAYOUT JUMP: the digits are tabular and hold a fixed width, the bar has a
+   fixed width, and the colour change changes nothing else. At phone width the
+   row wraps instead of overflowing (the timer drops under the round label,
+   right-aligned). */
+.round-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    width: 100%;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+}
+.round-topbar__round {
+    font-weight: 600;
+    color: var(--ink);
+}
+.round-timer {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-left: auto;
+    min-width: 0;
+    color: var(--ink-mute);
+    font-size: .9em;
+    white-space: nowrap;
+}
+.round-timer__bar {
+    flex: 0 0 auto;
+    width: 128px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+}
+.round-timer__fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #94a1ae;
+    transition: width 1s linear;
+}
+.round-timer__clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--ink);
+    min-width: 2.6em;
+}
+.round-timer.is-low .round-timer__clock { color: #9a5b00; }
+.round-timer.is-low .round-timer__fill { background: #d9a03f; }
+@media (max-width: 420px) {
+    .round-timer { gap: 8px; }
+    .round-timer__bar { width: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .round-timer__fill { transition: none; }
+}
+
+/* --- COMPONENT: the round clock&#x27;s reload note ---------------------------------
+   &quot;You already opened this round. The clock kept running.&quot; (+ &quot; The time ran
+   out while the page was closed.&quot;). Built by page_clock.js on a reload of a
+   timed page. FIXED at the top of the window, so nothing on the page moves when
+   it appears or goes. On the ladder below it behaves as a TOAST (tier 1: no
+   backdrop, never moves layout, clears itself: after round_clock_note_s, 5 s by
+   default) WITH ONE DELIBERATE EXCEPTION: it has an OK button (Julian,
+   2026-12-03, as in Experts), so a reader can close it at once. Its own JS,
+   not global.js&#x27;s toast, because of that button and the configurable time. */
+.clock-note {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9400;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+    box-shadow: var(--shadow-lift);
+    font-size: .95em;
+    line-height: 1.4;
+}
+.clock-note[hidden] { display: none; }
+.clock-note__text { min-width: 0; }
+.clock-note__ok {
+    flex: 0 0 auto;
+    font: inherit;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, .6);
+    background: transparent;
+    color: #fff;
+    border-radius: var(--r-sm);
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
 /* ===========================================================================
    THE NOTIFICATION TIER LADDER — the study&#x27;s four ways of putting something in
    front of a participant, numbered 0–3 by how far OUTSIDE the experiment frame
@@ -2091,7 +2198,7 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
    (the warning modal, the quiz dialogs, the tab monitor) and are brought in by
    NAME + the shared focus trap, not rewired — the tab-switch warning modal in
    particular is left on its own tabmonitor chrome on purpose (it owns the
-   disqualification route; see DECISIONS.md).
+   disqualification route; see .claude/decisions/styling_and_ui.md).
    =========================================================================== */
 
 /* Every popup sits above the page and never inherits the surrounding text
@@ -2368,8 +2475,9 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
 /* COMPONENT — DOT-BI visual gate (A2). INTENTION: present the moving challenge
    and, by PROGRESSIVE ENHANCEMENT, show the no-JS fallback instead when the
    page&#x27;s own script has not run. The default (no JS) state HIDES the challenge
-   and SHOWS the fallback; dot_bi.js adds `.dotbi-ready` to `.dotbi-wrap`, which
-   flips them. Static rules — the JS only toggles the class it keys on. */
+   and SHOWS the fallback; an inline script at the top of `.dotbi-wrap` (and
+   dot_bi.js again) adds `.dotbi-ready`, which flips them before the first
+   paint (before/dot_bi.html). Static rules — the JS only toggles the class. */
 .dotbi-challenge { display: none; }
 .dotbi-nojs { display: block; }
 .dotbi-wrap.dotbi-ready .dotbi-challenge { display: block; }
@@ -2378,14 +2486,32 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
 /* The animation is centred and capped so it fits a laptop and a phone without
    forcing the page to scroll horizontally; the intrinsic frame is 400x336. */
 .dotbi-stage { text-align: center; margin: 16px 0; }
+/* The image&#x27;s box is RESERVED from the first paint (2026-12-02). The ~2.5 MB
+   GIF arrives late; with only `height: auto` its box was 2px tall until then,
+   so the label, the number box and Continue jumped down by ~186px (1280px) /
+   ~129px (390px) when it loaded. The &lt;img&gt; carries width=&quot;400&quot; height=&quot;336&quot;
+   (the variants&#x27; real size), which the browser turns into `aspect-ratio: auto
+   400 / 336` on the content box; it is repeated here so the reservation never
+   depends on the markup. Same ratio as the loaded image, so the box does not
+   change when the pixels arrive. The light --sunken fill is the neutral
+   placeholder; the opaque GIF paints over it. display:block + auto margins
+   keep it centred without the inline-image baseline gap. */
 .dotbi-image {
+    display: block;
+    margin: 0 auto;
     max-width: 100%;
     width: 400px;
     height: auto;
+    aspect-ratio: auto 400 / 336;
+    background: var(--sunken);
     border: 1px solid var(--color-border);
     border-radius: 8px;
 }
 .dotbi-answer-row { align-items: center; }
+/* A clear gap between the number box and Continue (Julian, 2026-12-03), so the
+   button does not read as part of the answer field. Fixed margin, no layout
+   dependency on the image, so the reserved-space fix above still holds. */
+.dotbi-challenge &gt; .button-row { margin-top: 24px; }
 .dotbi-input {
     font: inherit;
     color: var(--color-text);
@@ -2757,17 +2883,20 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
      This is not the template&#x27;s actual task: main/game.html ships a single-slider
      payoff elicitation (the reusable .slider-elicit component). This website
      screen instead invents a plausible stag-hunt decision page out of REAL
-     shipped components only — the round-of-total progress strip
-     (_static/global/html/task_progress_strip.html), the .mc-option choice
+     shipped components only — the round top bar with its countdown
+     (_static/global/html/round_topbar.html, frozen at 1:37 of a 2:00 limit,
+     fill 81% as core/page_clock.template_vars computes it), the .mc-option choice
      cards, the .panel callout, the .payoff-matrix reminder and the card&#x27;s
      button row. Nothing here may be copied back into main/. --&gt;
 &lt;div class=&quot;experimental-screen&quot;&gt;
     &lt;div class=&quot;screen-card&quot;&gt;
         &lt;div class=&quot;experimental-header&quot;&gt;
-            &lt;div class=&quot;progress-strip&quot;&gt;
-                &lt;div class=&quot;progress-count&quot;&gt;Round 3 of 10&lt;/div&gt;
-                &lt;div class=&quot;progress-track&quot;&gt;
-                    &lt;div class=&quot;progress-fill&quot; style=&quot;width: 30%;&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;round-topbar&quot;&gt;
+                &lt;span class=&quot;round-topbar__round&quot;&gt;Round 3 of 10&lt;/span&gt;
+                &lt;div class=&quot;round-timer&quot; id=&quot;round-timer&quot; role=&quot;timer&quot; aria-live=&quot;off&quot;&gt;
+                    &lt;span class=&quot;round-timer__label&quot;&gt;Time left&lt;/span&gt;
+                    &lt;div class=&quot;round-timer__bar&quot;&gt;&lt;div class=&quot;round-timer__fill&quot; id=&quot;round-timer-fill&quot; style=&quot;width: 81%;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+                    &lt;span class=&quot;round-timer__clock&quot; id=&quot;round-timer-clock&quot;&gt;1:37&lt;/span&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
         &lt;/div&gt;
