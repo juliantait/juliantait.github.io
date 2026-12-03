@@ -828,6 +828,19 @@ html.screen-lock img { -webkit-user-drag: none; }
    regardless of the parent&#x27;s text-align. Opt in with class=&quot;panel panel--hug&quot;. */
 .panel--hug { display: table; max-width: var(--read-measure); margin-inline: auto; }
 
+/* COMPONENT — statement list. INTENTION: the statements a participant agrees
+   to, listed once inside a grey .panel (the tab-monitor agreement page,
+   before/tab_monitor_agree.html; Julian, 2026-12-03). A plain bulleted list
+   with the panel&#x27;s own padding, no outer margin, a little air between items.
+   Left-aligned even on a centred narrative card: centred bullet lines read as
+   ragged. */
+.statement-list {
+    margin: 0;
+    padding-left: 1.2em;
+    text-align: left;
+}
+.statement-list &gt; li + li { margin-top: .5em; }
+
 /* COMPONENT — warning panel (variant of .panel). INTENTION: a panel that says
    SOMETHING MAY GO WRONG AND YOU MUST ACT, as opposed to the quiet grey .panel,
    which says &quot;here is some secondary information&quot;. The two are different
@@ -2044,8 +2057,11 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
    NO LAYOUT JUMP: the digits are tabular and hold a fixed width, the bar has a
    fixed width, and the colour change changes nothing else. At phone width the
    row wraps instead of overflowing (the timer drops under the round label,
-   right-aligned). */
-.round-topbar {
+   right-aligned).
+   THE BAR ITSELF IS .card-topbar (2026-12-03), shared with the instructions
+   page, whose header is the same row: the title &quot;Instructions&quot; left, &quot;Page N of
+   M&quot; right. One class for one look; the round bar adds only its timer. */
+.card-topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2055,9 +2071,23 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
 }
-.round-topbar__round {
+/* The left label: &quot;Round N of M&quot; on the task page, &quot;Instructions&quot; on the
+   instructions page (an &lt;h1&gt; there, so the heading resets live here too). */
+.card-topbar__title {
+    margin: 0;
+    font-size: 1em;
+    line-height: inherit;
     font-weight: 600;
     color: var(--ink);
+}
+/* The right-hand indicator (&quot;Page N of M&quot;), quiet like &quot;Time left&quot;. Fixed-width
+   digits so the row does not shift as the number changes. */
+.card-topbar__aside {
+    margin-left: auto;
+    color: var(--ink-mute);
+    font-size: .9em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 .round-timer {
     display: flex;

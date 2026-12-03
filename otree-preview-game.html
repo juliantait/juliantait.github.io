@@ -825,6 +825,19 @@ html.screen-lock img { -webkit-user-drag: none; }
    regardless of the parent&#x27;s text-align. Opt in with class=&quot;panel panel--hug&quot;. */
 .panel--hug { display: table; max-width: var(--read-measure); margin-inline: auto; }
 
+/* COMPONENT — statement list. INTENTION: the statements a participant agrees
+   to, listed once inside a grey .panel (the tab-monitor agreement page,
+   before/tab_monitor_agree.html; Julian, 2026-12-03). A plain bulleted list
+   with the panel&#x27;s own padding, no outer margin, a little air between items.
+   Left-aligned even on a centred narrative card: centred bullet lines read as
+   ragged. */
+.statement-list {
+    margin: 0;
+    padding-left: 1.2em;
+    text-align: left;
+}
+.statement-list &gt; li + li { margin-top: .5em; }
+
 /* COMPONENT — warning panel (variant of .panel). INTENTION: a panel that says
    SOMETHING MAY GO WRONG AND YOU MUST ACT, as opposed to the quiet grey .panel,
    which says &quot;here is some secondary information&quot;. The two are different
@@ -2041,8 +2054,11 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
    NO LAYOUT JUMP: the digits are tabular and hold a fixed width, the bar has a
    fixed width, and the colour change changes nothing else. At phone width the
    row wraps instead of overflowing (the timer drops under the round label,
-   right-aligned). */
-.round-topbar {
+   right-aligned).
+   THE BAR ITSELF IS .card-topbar (2026-12-03), shared with the instructions
+   page, whose header is the same row: the title &quot;Instructions&quot; left, &quot;Page N of
+   M&quot; right. One class for one look; the round bar adds only its timer. */
+.card-topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2052,9 +2068,23 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
 }
-.round-topbar__round {
+/* The left label: &quot;Round N of M&quot; on the task page, &quot;Instructions&quot; on the
+   instructions page (an &lt;h1&gt; there, so the heading resets live here too). */
+.card-topbar__title {
+    margin: 0;
+    font-size: 1em;
+    line-height: inherit;
     font-weight: 600;
     color: var(--ink);
+}
+/* The right-hand indicator (&quot;Page N of M&quot;), quiet like &quot;Time left&quot;. Fixed-width
+   digits so the row does not shift as the number changes. */
+.card-topbar__aside {
+    margin-left: auto;
+    color: var(--ink-mute);
+    font-size: .9em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 .round-timer {
     display: flex;
@@ -2577,13 +2607,14 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
 
    THREE CONSUMERS NOW SHARE THIS ONE VALUE and cannot drift: the slide text and
    the pager (the single rule below), and the header strip, whose max-width is
-   `band + 4 gutters` so the EYEBROW lands exactly on the slide text&#x27;s edge.
+   `band + 4 gutters` so the TOP BAR lands exactly on the slide text&#x27;s edges.
    Changing the type scale moves all three together. Both alignments are pinned
-   by measured render checks (the eyebrow leg and leg W), so a future change
+   by measured render checks (the header leg P and leg W), so a future change
    that breaks either fails there rather than drifting quietly. */
 .screen-card:has(.instructions) { --instructions-band: var(--read-measure); }
-/* The header strip takes the same band as the slide body, so the eyebrow lines
-   up with the text it introduces.
+/* The header strip takes the same band as the slide body, so the top bar&#x27;s
+   title (&quot;Instructions&quot;) lines up with the text&#x27;s left edge and its &quot;Page N of
+   M&quot; with the text&#x27;s right edge (it held an eyebrow until 2026-12-03).
    RE-DERIVED 2026-08-11 for the full-width scroller (item 6). The text band is
    now centred inside a wrapper that spans the whole card, with TWO nested
    scroll gutters between the card&#x27;s padding edge and the wrapper&#x27;s content box
@@ -2596,7 +2627,8 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
        centred band&#x27;s edge.
    The two regimes cross over at the same width (card inner = band + 4 gutters),
    which is why one pair of values holds at every viewport. Measured by
-   scripts/tests/render_check.py&#x27;s eyebrow check, which fails loudly at &gt;2px. */
+   scripts/tests/render_check.py&#x27;s header check (leg P), which fails loudly at
+   &gt;2px. */
 .screen-card:has(.instructions) .experimental-header {
     width: 100%;
     max-width: calc(var(--instructions-band, 720px) + 4 * var(--scroll-gutter));
@@ -2644,7 +2676,7 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
    defined ONCE and shared by everything that must line up with it.
    =============================================================================
    `.instruction-block` is the slide&#x27;s box; `.instruction-controls` is the
-   Back/counter/Next pager beneath it. THEY ARE IN ONE SELECTOR LIST ON PURPOSE
+   Back/Next pager beneath it. THEY ARE IN ONE SELECTOR LIST ON PURPOSE
    (Julian, 2026-08-13, round-2 items 12 + 16): Back and Next used to sit on the
    edges of the CARD while the text sat in this column, so the pager floated
    well outside the text it pages through. They now take the column&#x27;s edges from
@@ -2794,26 +2826,18 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
     color: var(--accent);
 }
 
-/* The step counter: quiet chrome, not body copy. It sits BETWEEN the two pager
-   buttons (change_requests item 3) instead of on a row of its own above them,
-   which saved ~40px of card height and makes the pager read as one control.
-   It is a flex item of .instruction-controls now, so it no longer needs the
-   full-width/own-row treatment it used to have.
-   instructions.js hides it with `visibility` (never `display`) on the prequiz
-   step, so its box — and therefore the position of both buttons — never
-   moves (stability rule). */
-.instruction-progress {
-    flex: 0 1 auto;
-    font-size: .82em;
-    color: var(--ink-mute);
-    text-align: center;
-    padding-inline: 8px;
-    white-space: nowrap;
-}
+/* The step counter (&quot;Page N of M&quot;) is the right-hand side of the header&#x27;s top
+   bar since 2026-12-03 (Julian: top right of the card, on the title&#x27;s line, like
+   the round top bar). Its look is the shared .card-topbar__aside (base.css);
+   .instruction-progress only names it for instructions.js and the checks. It
+   sat between Back and Next before (change_requests item 3).
+   instructions.js hides the text with `visibility` (never `display`) on the
+   prequiz step, so nothing in the row moves (stability rule). */
+.instruction-progress { text-align: right; }
 
-/* Back far left, counter in the middle, Next far right — the pager reads as
-   movement through the sequence rather than as a pair of equal choices.
-   Pinned.
+/* Back far left, Next far right — the pager reads as movement through the
+   sequence rather than as a pair of equal choices. Pinned. (The counter that
+   sat between them is in the header now.)
 
    IT SPANS THE READING MEASURE, NOT THE CARD (Julian, 2026-08-13,
    change_requests_round2 item 12). `justify-content: space-between` puts the
@@ -2828,8 +2852,7 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
    max-width to this rule: two places deciding one width is exactly what that
    note exists to prevent, and is the bug this replaced.
 
-   The counter sits between them as the flex row&#x27;s middle item, so it stays
-   centred in the narrower span with nothing extra. All of it is asserted from
+   All of it is asserted from
    rendered geometry at three viewports by scripts/tests/render_check.py leg W, never
    from this stylesheet.
    The phone breakpoint below is unaffected: at &lt;=520px both this and the text
@@ -2861,15 +2884,14 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
 .instructions &gt; .debug-tools { flex: 0 0 auto; }
 
 @media (max-width: 520px) {
-    /* The two buttons share what the counter between them does not need. */
+    /* The two buttons share the row. */
     .instruction-controls .next-button { flex: 1 1 0; padding-inline: .8em; }
     .instruction-controls { gap: 8px; }
-    .instruction-progress { padding-inline: 2px; font-size: .78em; }
 
     /* The slide body is already plain flow at every width now (Mode 1 — see the
        .instruction-wrapper rule above), so there is no phone-specific inner
        scroller to switch off any more. The header strip still drops its reading
-       band on a phone so the eyebrow lines up with the full-width copy. */
+       band on a phone so the top bar lines up with the full-width copy. */
     .screen-card:has(.instructions) .experimental-header {
         max-width: 100%;
         padding-inline: 0;
@@ -2891,8 +2913,8 @@ input[type=&quot;range&quot;]:active::-webkit-slider-thumb { transform: scale(1.
 &lt;div class=&quot;experimental-screen&quot;&gt;
     &lt;div class=&quot;screen-card&quot;&gt;
         &lt;div class=&quot;experimental-header&quot;&gt;
-            &lt;div class=&quot;round-topbar&quot;&gt;
-                &lt;span class=&quot;round-topbar__round&quot;&gt;Round 3 of 10&lt;/span&gt;
+            &lt;div class=&quot;card-topbar round-topbar&quot;&gt;
+                &lt;span class=&quot;card-topbar__title round-topbar__round&quot;&gt;Round 3 of 10&lt;/span&gt;
                 &lt;div class=&quot;round-timer&quot; id=&quot;round-timer&quot; role=&quot;timer&quot; aria-live=&quot;off&quot;&gt;
                     &lt;span class=&quot;round-timer__label&quot;&gt;Time left&lt;/span&gt;
                     &lt;div class=&quot;round-timer__bar&quot;&gt;&lt;div class=&quot;round-timer__fill&quot; id=&quot;round-timer-fill&quot; style=&quot;width: 81%;&quot;&gt;&lt;/div&gt;&lt;/div&gt;
