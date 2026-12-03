@@ -34,10 +34,6 @@
        collapses into texture and only the colour structure reads */
     .preview-full { margin: var(--space-3) 0 0; }
 
-    /* the monitor subsection is the only h3 carrying a link, so it needs the
-       section-header treatment the h2 sections get */
-    .monitor-header { margin-top: var(--space-2); }
-    .monitor-header h3 { margin: 0; }
     .preview-grid iframe,
     .preview-full iframe {
       display: block;
@@ -75,19 +71,6 @@
       margin: var(--space-2) 0 var(--space-3);
     }
     .code-block code { background: transparent; padding: 0; }
-
-    /* logo floated inside a bullet; the ::after clears it so the next block
-       starts below the logo (flow-root would drop the bullet marker) */
-    .logo-bullet::after { content: ""; display: block; clear: both; }
-    .bullet-logo {
-      float: right;
-      width: 80px;
-      height: auto;
-      margin: 0 0 var(--space-2) var(--space-3);
-    }
-    @media (max-width: 700px) {
-      .bullet-logo { width: 60px; }
-    }
   </style>
 </head>
 <body>
@@ -164,8 +147,8 @@
       <ul>
         <li><strong>Instructions</strong>: edit <code>intro/instructions_text.html</code>. Each <code>&lt;div class="instruction-block"&gt;</code> renders as one participant page.</li>
         <li><strong>Comprehension quiz</strong>: define quiz items (prompt, choices, correct answer) in <code>intro/quiz_items.py</code>.</li>
-        <li><strong>Treatment assignment</strong>: list your cells in <code>settings.TREATMENT_CELLS</code>. A participant is assigned a cell on arrival at the first instructions page (<code>intro.instructing</code>), to the least-filled cell first, so the cells stay balanced. The assignment is safe when many people arrive at once (<code>assign_on_arrival</code> in <code>before/treatment_assignment.py</code>). People who drop out at consent or fail the device check never take up a cell.</li>
         <li><strong>Game</strong>: replace the slider task in the <code>main</code> app with your economic game and its pages, with its settings (rounds, decisions, payoffs) in <code>main/__init__.py</code>.</li>
+        <li><strong>Treatment assignment</strong>: list your cells in <code>settings.TREATMENT_CELLS</code>. A participant is assigned a cell on arrival at the first instructions page (<code>intro.instructing</code>), to the least-filled cell first, so the cells stay balanced.</li>
         <li><strong>Earnings rule</strong>: <code>outro/payment_rule.py</code> chooses what is paid out of the tracked earnings ledger; set that with your own rule.</li>
       </ul>
     </section>
@@ -185,7 +168,7 @@
         <li><strong>Cubicle number</strong>: which participant is at which cubicle, so a row on the monitor page maps to a seat in the room.</li>
         <li><strong>Bank details and demographics</strong>: collected in the outro app alongside the debrief, so the session can be paid afterwards.</li>
         <li><strong>Earnings tracking</strong>: a single ledger of what the participant has earned, from which your own rule decides what is paid.</li>
-        <li class="logo-bullet"><img src="images/lablauncher-logo.png" alt="oTree Lab Launcher logo" class="bullet-logo" width="80" height="91" /><strong>Lab Launcher support</strong>: the Lab Launcher makes launching a study in a lab easy. See <a href="otree-lab-launcher.html">here</a> for more information.</li>
+        <li><strong>Lab Launcher support</strong>: the Lab Launcher makes launching a study in a lab easy. See <a href="otree-lab-launcher.html">here</a> for more information.</li>
       </ul>
 
       <h3>Running on Prolific</h3>
@@ -196,9 +179,11 @@
         <li><strong>Earnings tracking</strong>: a single ledger of what the participant has earned, from which your own rule decides what is paid.</li>
         <li><strong>Ready to deploy</strong>: tested on <strong>Railway</strong>. <code>docs/hosting_railway.md</code> covers the setup and includes a performance report from a live pilot, and <code>docs/running_on_prolific.md</code> covers the Prolific side. The server answers <code>GET /health</code>, which a post-deploy check uses to confirm the deployed build.</li>
       </ul>
+    </section>
 
-      <div class="section-header monitor-header">
-        <h3>Configurable monitor page</h3>
+    <section id="monitor">
+      <div class="section-header">
+        <h2>Configurable monitor page</h2>
         <div class="btn-group">
           <a href="otree-preview-monitor.html?v=20261203" role="button" target="_blank" rel="noopener noreferrer">Open full size</a>
         </div>
@@ -208,24 +193,10 @@
         them has got. What an experimenter needs to know sits on one page, rather than being pieced
         together from several.
       </p>
-      <ul>
-        <li>A session overview above the table, and a sticky header that stays in view while you scroll.</li>
-        <li>Sortable columns, sorted by default so participants are grouped by state.</li>
-        <li>Two timers per participant.</li>
-        <li>An indicator of how stale the dashboard data is, counting the time since the last refresh.</li>
-        <li>A timeline built from each session's <code>app_sequence</code>, so it matches whatever apps you run.</li>
-      </ul>
       <figure class="preview-full">
         <iframe src="otree-preview-monitor.html?v=20261203" title="experimenter monitor page preview"></iframe>
         <figcaption><strong>monitor</strong> page: a lab session in progress, one row per participant</figcaption>
       </figure>
-
-      <h3>Checks under the hood</h3>
-      <ul>
-        <li><strong>Build stamp</strong>: each participant records the build of the code they ran, so you can tell which version produced which rows.</li>
-        <li><strong>Focus trace</strong>: a passive record of when the participant's tab lost and regained focus.</li>
-        <li><strong>Boot guards</strong>: <code>fee_guard</code> and <code>payoff_guard</code> stop the server at start-up if a non-zero oTree participation fee is set or an app writes <code>player.payoff</code>, so all payments go through the one earnings ledger.</li>
-      </ul>
     </section>
 
     <section id="instructions-preview">
